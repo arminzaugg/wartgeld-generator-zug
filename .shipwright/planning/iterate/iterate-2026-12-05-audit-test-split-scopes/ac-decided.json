@@ -1,0 +1,58 @@
+{
+  "unattended": false,
+  "resolved_items": [
+    {
+      "kind": "unchanged",
+      "ac": "FR-01.02.AC02",
+      "files": [
+        "audit_config.json",
+        "src/components/StreetLookup/__tests__/StreetLookup.test.tsx",
+        "src/components/StreetLookup/__tests__/StreetLookup.failure.test.tsx",
+        "src/components/StreetLookup/__tests__/streetLookupTestUtils.tsx"
+      ],
+      "decided_by": "code",
+      "confirmed": false
+    }
+  ],
+  "ac_decisions": [
+    {
+      "ac": "FR-01.02.AC02",
+      "mode": "auto",
+      "answer": "auto",
+      "kind": "unchanged",
+      "answered_via": "none",
+      "decided_by": "code",
+      "confirmed": false
+    }
+  ],
+  "counts": {
+    "total": 1,
+    "auto": 0,
+    "asked": 0,
+    "exempt": 0,
+    "restore": 0,
+    "unchanged": 1,
+    "answered_inline": 0,
+    "unconfirmed": 0,
+    "exempt_share": 0.0,
+    "restore_share": 0.0
+  },
+  "status": "ok",
+  "ac_mode": {
+    "mode": "ask",
+    "source": "default"
+  },
+  "run_id": "iterate-2026-12-05-audit-test-split-scopes",
+  "bind_id": "iterate-2026-12-05-audit-test-split-scopes",
+  "exemption_check": "tested against the current diff (8 file(s), 4 not observable)",
+  "surface": {
+    "observable": true,
+    "files": [
+      "audit_config.json",
+      "src/components/StreetLookup/__tests__/StreetLookup.failure.test.tsx",
+      "src/components/StreetLookup/__tests__/StreetLookup.test.tsx",
+      "src/components/StreetLookup/__tests__/streetLookupTestUtils.tsx"
+    ],
+    "ignored": 4
+  }
+}

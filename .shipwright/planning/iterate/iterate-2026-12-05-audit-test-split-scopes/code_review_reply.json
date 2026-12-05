@@ -1,0 +1,15 @@
+{
+ "section": "iterate-2026-12-05-audit-test-split-scopes",
+ "verdict": "PASS",
+ "review": [
+  {
+   "severity": "low",
+   "category": "readability",
+   "file": "src/components/StreetLookup/__tests__/streetLookupTestUtils.tsx",
+   "line": 7,
+   "finding": "Doc comment 'no React Query retries by default' misleads: the hook's own retry (one on outage, none on 429) still applies.",
+   "suggestion": "Reword: client-level retries off; the hook's retry policy still applies."
+  }
+ ],
+ "notes": "Vitest isolates files, so toast store and onlineManager are per file; afterEach restoreAllMocks in every describe; offline test resets in finally. use-toast coverage drop is improved isolation (main-file tests no longer start with leftover toasts). Helper not collected (include pattern) and excluded from coverage, matching src/lib/__tests__/test-utils.tsx precedent. audit_config: lists replace defaults; stoplist copied + triage; dropped default aliases unused here; omitted keys fall back. Pre-existing (not introduced): 'retries an outage once' toast-text check could pass on a stale toast; fetch call count still pins behaviour. Future: a docs(support) merge would need 'support' declared."
+}

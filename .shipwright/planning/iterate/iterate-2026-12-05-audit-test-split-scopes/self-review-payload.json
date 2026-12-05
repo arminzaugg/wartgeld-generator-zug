@@ -1,0 +1,9 @@
+{"items":[
+ {"name":"Spec Compliance","verdict":"pass","note":"H1: StreetLookup.test.tsx 309 -> 181 lines; failure/manual-entry describes moved verbatim to StreetLookup.failure.test.tsx (109); shared helpers in streetLookupTestUtils.tsx (28). G2: new audit_config.json declares project scopes; G2 now passes (7 commits since v1.5.1). A5.6 deliberately untouched (not in agreed scope)."},
+ {"name":"Error Handling","verdict":"n/a","note":"No runtime code changed."},
+ {"name":"Security Basics","verdict":"pass","note":"No runtime or secret changes; config is audit-only."},
+ {"name":"Test Quality","verdict":"pass","note":"Same 25 StreetLookup tests by full name and status before/after (vitest JSON diff); suite 455/455. @covers FR tags kept on each moved describe. Coverage: use-toast.ts lost 1 line/3 branches that were only hit incidentally via toast state shared across tests in one file; thresholds still met."},
+ {"name":"Code Quality","verdict":"pass","note":"Helpers exported once instead of duplicated; helper file under __tests__ so it is excluded from coverage and not collected as a test."},
+ {"name":"Performance","verdict":"n/a","note":"Test-only and config change."},
+ {"name":"Affected Boundaries","verdict":"pass","note":"audit_config.json is read by the compliance plugin's load_audit_config (merges over defaults). Probe: loaded it, G2 pass; A4 result identical declared vs undeclared; a4_path_fields and default g2_stoplist copied so nothing else changes."}
+]}

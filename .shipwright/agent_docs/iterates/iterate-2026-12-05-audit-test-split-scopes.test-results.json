@@ -1,0 +1,93 @@
+{
+  "iterate_latest": {
+    "run_id": "iterate-2026-12-05-audit-test-split-scopes",
+    "date": "2026-12-05",
+    "unit": {
+      "status": "passed",
+      "passed": 455,
+      "skipped": 0,
+      "total": 455
+    },
+    "integration": {
+      "status": "not_run",
+      "passed": 0,
+      "skipped": 0,
+      "total": 0
+    },
+    "pgtap": {
+      "status": "not_run",
+      "passed": 0,
+      "skipped": 0,
+      "total": 0
+    },
+    "e2e": {
+      "status": "passed",
+      "passed": 31,
+      "skipped": 0,
+      "total": 31
+    },
+    "design_fidelity": {
+      "status": "skipped",
+      "passed": 0,
+      "total": 0
+    },
+    "smoke": {
+      "status": "skipped"
+    },
+    "degraded": [],
+    "test_completeness": {
+      "status": "complete",
+      "behaviors": [
+        {
+          "behavior": "Every StreetLookup test file is at most 300 lines (H1)",
+          "disposition": "tested",
+          "evidence": "wc -l: StreetLookup.test.tsx 181, StreetLookup.failure.test.tsx 109, streetLookupTestUtils.tsx 28"
+        },
+        {
+          "behavior": "Split keeps the same StreetLookup tests and results",
+          "disposition": "tested",
+          "evidence": "vitest JSON before/after on the folder: 25 tests, identical full names and statuses"
+        },
+        {
+          "behavior": "FR-01.02.AC02 failure/manual-entry behaviour still proven",
+          "disposition": "tested",
+          "evidence": "StreetLookup.failure.test.tsx (8 tests, // @covers FR-01.02) pass; Playwright manual-address spec passes"
+        },
+        {
+          "behavior": "Project commit scopes resolve in the audit (G2)",
+          "disposition": "tested",
+          "evidence": "group_g._check_g2 with load_audit_config on the worktree: pass, 7 commits since v1.5.1"
+        },
+        {
+          "behavior": "audit_config.json changes no other audit check",
+          "disposition": "tested",
+          "evidence": "A4 identical declared vs undeclared (skip); default g2_stoplist and a4_path_fields copied; a5 keys untouched so A5.6 unchanged"
+        },
+        {
+          "behavior": "Whole suite, lint, types, build still pass",
+          "disposition": "tested",
+          "evidence": "vitest 455/455, eslint, tsc, npm run build, Playwright 31/31"
+        }
+      ],
+      "counts": {
+        "testable": 6,
+        "tested": 6,
+        "untestable": 0,
+        "untested_testable": 0
+      },
+      "enumeration_basis": {
+        "acs": 1,
+        "covered_acs": 1
+      }
+    },
+    "surface_verification": {
+      "surface": "web",
+      "runner": "npx playwright test",
+      "exit_code": 0,
+      "tests_run": 31,
+      "evidence_path": "/Users/openclaw/Engineering/nidea-invoice/.worktrees/audit-test-split-scopes/.shipwright/runs/iterate-2026-12-05-audit-test-split-scopes/surface_verification.log",
+      "timestamp": "2026-12-05T22:58:25.276Z",
+      "attempts": 1
+    }
+  }
+}
