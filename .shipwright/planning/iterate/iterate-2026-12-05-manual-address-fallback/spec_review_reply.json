@@ -1,0 +1,50 @@
+{
+ "stage": "spec-compliance",
+ "verdict": "PASS",
+ "spec_citations": [],
+ "summary": "PASS. All 11 ACs (AC1-AC11, AC9 in its revised clear-on-switch-back form) implemented and tested in the diff; nothing out of scope; FR catalog update matches. Non-blocking observations: (1) toggle uses variant=link (text-primary) vs 'muted' help-row note - allowed by 'ghost/link-style Button'; (2) iterate spec Pre-build AC line names an FR-01.01 changed AC that neither the frozen record nor spec.md changes - documentation mismatch; (3) addressService skipped the time-out without AbortSignal.timeout (older Safari).",
+ "ac_verdicts": [
+  {
+   "ac": "FR-01.02.AC02",
+   "verdict": "matches",
+   "diff_location": "src/hooks/useStreetAutocomplete.ts",
+   "reason": "AddressLookupError with status, 6 s time-out, one retry for network/5xx, none for 4xx; error and no-result states offer manual entry.",
+   "weakens": false
+  },
+  {
+   "ac": "item-2",
+   "verdict": "matches",
+   "diff_location": "src/features/form/components/FormContainer.tsx",
+   "reason": "Toggle swaps in the three fields pre-filled via streetOfAddress; 'Adresse suchen' clears and remounts an empty lookup.",
+   "weakens": false
+  },
+  {
+   "ac": "item-3",
+   "verdict": "matches",
+   "diff_location": "src/features/form/components/FormContainer.tsx",
+   "reason": "Manual fields compose the address through applyAddressChange; E2E confirms Baar, PDF address and recipient, no lookup request.",
+   "weakens": false
+  },
+  {
+   "ac": "item-4",
+   "verdict": "matches",
+   "diff_location": "src/services/form/formValidationService.ts",
+   "reason": "Per-field manual validation; ErrorSummary targets the manual fields.",
+   "weakens": false
+  },
+  {
+   "ac": "item-5",
+   "verdict": "matches",
+   "diff_location": "src/features/form/components/FormContainer.tsx",
+   "reason": "sameLocality keeps the hand-chosen municipality on street edits; reset clears the street.",
+   "weakens": false
+  },
+  {
+   "ac": "item-6",
+   "verdict": "matches",
+   "diff_location": "src/features/form/components/ManualAddressFields.tsx",
+   "reason": "Town hint via isOfferedLocality, description only, never blocks.",
+   "weakens": false
+  }
+ ]
+}

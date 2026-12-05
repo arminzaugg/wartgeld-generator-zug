@@ -1,0 +1,5 @@
+{"run_id": "iterate-2026-12-05-manual-address-fallback",
+ "goal": "Midwives can enter the mother's address by hand (street and number, postcode, town) next to the Swiss Post search, and the search's failure message offers it.",
+ "reason": "When the Swiss Post address search is down, no invoice can be produced because the postcode only comes from a picked suggestion.",
+ "ref": ".shipwright/planning/iterate/2026-12-05-manual-address-fallback.md",
+ "ac": ["FR-01.02.AC02"]}

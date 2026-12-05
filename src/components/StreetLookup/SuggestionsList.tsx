@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import { Loader2, MapPin } from "lucide-react";
 import type { StreetSummary } from "@/types/address";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
 import { highlightMatches } from "./highlightMatches";
 
 interface SuggestionsListProps {
@@ -12,6 +13,8 @@ interface SuggestionsListProps {
   error: unknown;
   searchTerm: string;
   onSelect: (suggestion: StreetSummary) => void;
+  /** Switches the form to typing the address by hand (offered when the search fails or finds nothing). */
+  onManualEntry?: () => void;
 }
 
 export const SuggestionsList = ({
@@ -21,11 +24,13 @@ export const SuggestionsList = ({
   isLoading,
   error,
   searchTerm,
-  onSelect
+  onSelect,
+  onManualEntry,
 }: SuggestionsListProps) => {
   if (!show) return null;
 
   const searchTerms = searchTerm.toLowerCase().split(/\s+/).filter(Boolean);
+  const offerManualEntry = onManualEntry && !isLoading && (Boolean(error) || Boolean(searchTerm));
 
   return (
     <div className="absolute z-50 mt-2 w-full overflow-hidden rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-pop animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none">
@@ -76,6 +81,7 @@ export const SuggestionsList = ({
             })}
           </ul>
         ) : (
+          <>
           <div role="status" className="px-4 py-6 text-center text-sm text-muted-foreground">
             {isLoading ? (
               <div className="flex flex-col items-center justify-center gap-3 py-1">
@@ -84,8 +90,8 @@ export const SuggestionsList = ({
               </div>
             ) : error ? (
               <div className="flex flex-col gap-1 text-destructive">
-                <p className="font-medium">Ein Fehler ist aufgetreten</p>
-                <p className="text-xs text-muted-foreground">Bitte versuchen Sie es später erneut</p>
+                <p className="font-medium">Adresssuche nicht erreichbar</p>
+                <p className="text-xs text-muted-foreground">Versuchen Sie es später erneut oder geben Sie die Adresse manuell ein</p>
               </div>
             ) : searchTerm ? (
               <div className="flex flex-col gap-1">
@@ -99,6 +105,16 @@ export const SuggestionsList = ({
               </div>
             )}
           </div>
+          {offerManualEntry && (
+            // Outside the status region, so the announcement stays a message; a plain click works
+            // because the lookup only closes on presses outside the whole lookup.
+            <div className="flex justify-center pb-3">
+              <Button type="button" variant="outline" size="sm" onClick={onManualEntry}>
+                Adresse manuell eingeben
+              </Button>
+            </div>
+          )}
+          </>
         )}
       </ScrollArea>
       <div className="mt-1 flex justify-between gap-4 border-t px-3 pb-1.5 pt-2.5 text-xs leading-4 text-muted-foreground">

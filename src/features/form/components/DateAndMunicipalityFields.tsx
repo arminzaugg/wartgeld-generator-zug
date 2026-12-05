@@ -55,7 +55,7 @@ export const DateAndMunicipalityFields = ({ values, errors = {}, onChange }: Dat
           aria-describedby={outsideZug ? "gemeindeBfs-outside" : errors.gemeindeBfs ? "gemeindeBfs-error" : undefined}
           className={selectClassName}
         >
-          <option value="">{proposal?.known ? "Bitte wählen" : "Zuerst Adresse auswählen"}</option>
+          <option value="">{proposal?.known ? "Bitte wählen" : "Zuerst Adresse angeben"}</option>
           {proposal?.known && (
             <>
               <optgroup label="Gemeinden dieser Ortschaft">

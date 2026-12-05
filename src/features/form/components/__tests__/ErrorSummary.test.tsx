@@ -42,6 +42,21 @@ describe('ErrorSummary', () => {
     expect(screen.getByLabelText('Adresse')).toHaveFocus();
   });
 
+  it('sends postcode and town problems of a hand-typed address to their own fields', () => {
+    render(
+      <>
+        <input id="address-plz" aria-label="PLZ" />
+        <input id="address-ort" aria-label="Ort" />
+        <ErrorSummary manualAddress errors={{ plz: 'Die PLZ hat 4 Ziffern', ort: 'Ort ist erforderlich' }} />
+      </>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'PLZ: Die PLZ hat 4 Ziffern' }));
+    expect(screen.getByLabelText('PLZ')).toHaveFocus();
+    fireEvent.click(screen.getByRole('button', { name: 'Ort: Ort ist erforderlich' }));
+    expect(screen.getByLabelText('Ort')).toHaveFocus();
+  });
+
   it('shows nothing without errors', () => {
     const { container } = render(<ErrorSummary errors={{}} />);
     expect(container).toBeEmptyDOMElement();
