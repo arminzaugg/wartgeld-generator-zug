@@ -1,0 +1,10 @@
+{"items":[
+ {"name":"Spec Compliance","verdict":"pass","note":"AC1-AC11 implemented: manual mode toggle, offline Zug check + municipality proposal, failure/no-result offer, retry once (5xx/network/time-out only), per-field validation, town hint, switch-back clears, reset clears; no extras."},
+ {"name":"Error Handling","verdict":"pass","note":"Lookup failures are typed (status or none), 6 s deadline; found and fixed during review: AbortSignal.timeout missing on older Safari would have broken every lookup - now guarded with a test."},
+ {"name":"Security Basics","verdict":"pass","note":"Hand-typed text never goes to the lookup (switch-back clears; E2E asserts no request); React escapes output; free text capped (80/4/40) before it reaches the PDF; no secrets."},
+ {"name":"Test Quality","verdict":"pass","note":"Outcome tests per AC with happy and error paths: helpers, service, retry rule, validation, components with real form state, 4 E2E flows with the lookup stubbed down."},
+ {"name":"Performance Basics","verdict":"pass","note":"Fewer requests than before (one retry instead of three, none on 4xx); manual mode makes no requests."},
+ {"name":"Naming & Structure","verdict":"pass","note":"New files follow features/form conventions; largest touched file FormContainer.tsx 205 lines, StreetLookup.test.tsx 282 lines (<300)."},
+ {"name":"Affected Boundaries","verdict":"n/a","note":"No serialized format changes; form values keep the same address/plz/ort shape the PDF already reads."},
+ {"name":"Test Hygiene Probe","verdict":"pass","note":"scan_test_hygiene --diff: no findings."}
+]}

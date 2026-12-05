@@ -1,0 +1,54 @@
+{
+ "section": "iterate-2026-12-05-manual-address-fallback",
+ "verdict": "PASS",
+ "review": [
+  {
+   "severity": "low",
+   "category": "correctness",
+   "file": "src/services/api/addressService.ts",
+   "line": 0,
+   "finding": "response.json() aborted by the deadline throws a raw AbortError, which shouldRetryLookup retries (up to ~12 s); a JSON SyntaxError on 200 is retried too.",
+   "suggestion": "Wrap response.json() into AddressLookupError (timedOut / 2xx status) and add a fake-timer test for a never-finishing body."
+  },
+  {
+   "severity": "low",
+   "category": "readability",
+   "file": "src/features/form/components/FormContainer.tsx",
+   "line": 136,
+   "finding": "Clearing the ort error in handleManualChange is redundant with the re-check effect.",
+   "suggestion": "Delete the line."
+  },
+  {
+   "severity": "low",
+   "category": "readability",
+   "file": "src/features/form/components/__tests__/ManualAddressFields.test.tsx",
+   "line": 0,
+   "finding": "Test title promises three cases but checks one.",
+   "suggestion": "Rename."
+  },
+  {
+   "severity": "low",
+   "category": "correctness",
+   "file": "src/features/form/components/ErrorSummary.tsx",
+   "line": 11,
+   "finding": "Manual-mode street entry is labelled 'Adresse' but focuses 'Strasse und Nr.'.",
+   "suggestion": "Use label 'Strasse und Nr.' in manual mode."
+  },
+  {
+   "severity": "low",
+   "category": "correctness",
+   "file": "src/components/StreetLookup/SuggestionsList.tsx",
+   "line": 0,
+   "finding": "E2E reaches the in-list button with focus() instead of Tab; Escape on the button does not close the list.",
+   "suggestion": "Use Tab in the E2E; optionally handle Escape on the list."
+  },
+  {
+   "severity": "low",
+   "category": "readability",
+   "file": "src/features/form/components/DateAndMunicipalityFields.tsx",
+   "line": 58,
+   "finding": "'Zuerst Adresse auswählen' does not fit manual entry.",
+   "suggestion": "Use 'Zuerst Adresse angeben'."
+  }
+ ]
+}

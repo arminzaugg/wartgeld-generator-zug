@@ -1,22 +1,36 @@
 import { forwardRef } from "react";
 import { AlertCircle } from "lucide-react";
 
+type Field = { key: string; label: string; target: string };
+
 /** Field order on the page, with the label each message is prefixed with and the element it focuses. */
-const FIELDS: { key: string; label: string; target: string }[] = [
+const fields = (manualAddress: boolean): Field[] => [
   { key: "vorname", label: "Vorname", target: "vorname" },
   { key: "nachname", label: "Nachname", target: "nachname" },
-  { key: "address", label: "Adresse", target: "address-input" },
-  { key: "plz", label: "Adresse", target: "address-input" },
+  // The street field of manual entry carries the search's id, so `address` targets both;
+  // in manual entry each entry is named after the field it focuses.
+  ...(manualAddress
+    ? [
+        { key: "address", label: "Strasse und Nr.", target: "address-input" },
+        { key: "plz", label: "PLZ", target: "address-plz" },
+      ]
+    : [
+        { key: "address", label: "Adresse", target: "address-input" },
+        { key: "plz", label: "Adresse", target: "address-input" },
+      ]),
+  { key: "ort", label: "Ort", target: "address-ort" },
   { key: "geburtsdatum", label: "Geburtsdatum", target: "geburtsdatum" },
   { key: "gemeindeBfs", label: "Zuständige Gemeinde", target: "gemeindeBfs" },
 ];
 
 interface ErrorSummaryProps {
   errors: { [key: string]: string };
+  /** The address is typed by hand: postcode and town have their own fields. */
+  manualAddress?: boolean;
 }
 
-export const ErrorSummary = forwardRef<HTMLHeadingElement, ErrorSummaryProps>(({ errors }, headingRef) => {
-  const entries = FIELDS.filter(field => errors[field.key]);
+export const ErrorSummary = forwardRef<HTMLHeadingElement, ErrorSummaryProps>(({ errors, manualAddress = false }, headingRef) => {
+  const entries = fields(manualAddress).filter(field => errors[field.key]);
   if (entries.length === 0) return null;
 
   return (

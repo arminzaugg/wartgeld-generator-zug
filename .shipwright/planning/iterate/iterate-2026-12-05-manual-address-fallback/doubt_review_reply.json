@@ -1,0 +1,32 @@
+{
+ "stage": "doubt",
+ "gating": "advisory-must-address",
+ "trigger": "async/concurrency (fetch deadline + react-query retry), privacy-sensitive data flow",
+ "doubts": [
+  {
+   "severity": "medium",
+   "lens": "hidden coupling & blast radius",
+   "claim_under_doubt": "switching to manual entry pre-fills the fields correctly",
+   "disproof_attempt": "Free text 'Dorfstrasse 3, 6319 Allenwinden' typed in a failed search goes whole into the street field; after filling PLZ/Ort the PDF prints the postcode and town twice.",
+   "file": "src/features/form/components/FormContainer.tsx; src/features/form/manualAddress.ts",
+   "what_would_resolve_it": "Parse free text into street/PLZ/town on switch, with a test."
+  },
+  {
+   "severity": "low",
+   "lens": "concurrency & ordering",
+   "claim_under_doubt": "a failed search says so within a few seconds; an outage always shows 'Adresssuche nicht erreichbar'",
+   "disproof_attempt": "(a) 6 s client deadline undercuts the edge's 8 s and a slow 5xx retry can take ~12 s; (b) offline, react-query pauses the query and the list says 'Keine Adresse gefunden'.",
+   "file": "src/services/api/addressService.ts; src/hooks/useStreetAutocomplete.ts; src/App.tsx",
+   "what_would_resolve_it": "Bound total time; networkMode 'always' for the street query."
+  },
+  {
+   "severity": "low",
+   "lens": "hidden coupling & blast radius",
+   "claim_under_doubt": "widening click-outside only affects the new in-list button",
+   "disproof_attempt": "The clear (X) button is now inside the container, so pressing it leaves an empty-hint panel open.",
+   "file": "src/components/StreetLookup.tsx",
+   "what_would_resolve_it": "Close the list in clearSelection."
+  }
+ ],
+ "summary": "Three doubts (1 medium, 2 low); privacy claim could not be disproved."
+}

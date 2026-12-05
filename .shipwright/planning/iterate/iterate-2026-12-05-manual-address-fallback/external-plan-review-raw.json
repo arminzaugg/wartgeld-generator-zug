@@ -1,0 +1,44 @@
+{
+  "review_schema": 2,
+  "success": true,
+  "provider": "codex",
+  "degraded": false,
+  "reviews_succeeded": 2,
+  "reviews_expected": 2,
+  "reviewed": true,
+  "reviews": {
+    "glm": {
+      "feedback": "## Review Findings\n\n- **Category: risk \u2014 Severity: medium**\n  **Finding:** AC5 changes the lookup-mode postcode-missing message (\"now also mentions manual entry\"). Every existing unit/E2E assertion on that exact string (lookup mode) will break if the message is edited in one shared code path, and conversely the manual-mode variants must not leak into lookup mode. The plan acknowledges mode-aware validation but doesn't call out string-key separation explicitly.\n  **Suggestion:** Use distinct message constants per mode; run the full existing test suite early (F0) and grep for the old message text before editing.\n\n- **Category: edge-case \u2014 Severity: medium**\n  **Finding:** AC6 (hand-chosen municipality survives street edits) and AC9 (switch keeps postcode/town/municipality \"until she edits\") interact with the reset-counter-as-`key` fix: remounting `ManualAddressFields` on reset will also discard a hand-chosen municipality that AC6 says should survive street edits \u2014 but only when a reset happened, which is the intent. However, switching *from* manual *back to lookup* then re-entering manual mode: nothing states whether partially-typed manual values are restored (component-local state is lost on mode switch since `ManualAddressFields` unmounts). The plan stores composed values in `FormContainer` form state, so pre-fill on re-entry should work \u2014 but this is untested.\n  **Suggestion:** Add a component test for lookup \u2192 manual \u2192 lookup \u2192 manual round-trip preserving the typed values via `splitPickedAddress` pre-fill from form state.\n\n- **Category: dependency \u2014 Severity: medium**\n  **Finding:** AC4's retry predicate (\"network error or 5xx, never 4xx\") requires the lookup error to carry the HTTP status through to `useStreetAutocomplete`'s retry logic. The plan mentions \"lookup errors carry the HTTP status\" only in the component-hierarchy notes; if the current error type doesn't include status, this is a cross-file change (fetch wrapper + hook + component) not fully reflected in the file table.\n  **Suggestion:** Confirm/extend the lookup error type in the file list (the fetch layer, not just the hook), and make the hook test assert *both* cases: one retry on 500, zero retries on 429.\n\n- **Category: edge-case \u2014 Severity: low**\n  **Finding:** AC9's \"focus moves to the first field of the mode switched to\" appears in the spec but not in the test strategy (component tests cover toggle, pre-fill, errors \u2014 not focus).\n  **Suggestion:** Add a focus assertion to the toggle component test (and the E2E for the suggestion-button path, AC11 keyboard support).\n\n- **Category: edge-case \u2014 Severity: low**\n  **Finding:** AC10's town/PLZ hint needs a locality lookup (postcode \u2192 localities) accessible from the form feature. The plan implies it exists (municipality proposal uses it) but doesn't name the module/import; if locality data lives behind the municipality service, `ManualAddressFields`/validation needs that dependency wired.\n  **Suggestion:** Name the locality-source module in the file table and unit-test the hint for a matching and non-matching town (e.g. 6319/Allenwinden vs 6319/Zug).\n\n- **Category: risk \u2014 Severity: low**\n  **Finding:** Moving `mode` from `AddressFields` to `FormContainer` (per internal review) means `FormContainer`'s props/state and its existing tests change; the file-table entry for `FormContainer` mentions targets and error clearing but not the mode lift or reset counter. Understated blast radius could surprise during implementation.\n  **Suggestion:** Update the `FormContainer` row to include mode state + reset counter; verify existing `FormContainer` tests still pass unmodified where possible.\n\n- **Category: security \u2014 Severity: low (informational)**\n  **Finding:** AC8 (no manual text to lookup) is tested via \"no `/api/address` request while typing manually\" \u2014 good \u2014 but the switch-back case (kept text not sent until first keystroke) is only in component tests; the plan-review fix called for an E2E assertion there. Make sure the switch-back no-request assertion lands in E2E, not only Vitest.\n  **Suggestion:** Extend `manual-address.spec.ts` with a switch-back + assert-no-request step.\n\nNo over-production concerns: the three-field option matches the interview, the rejected single-line-parsing alternative is correctly reasoned, and reuse of `applyAddressChange`/existing components keeps the footprint small.\n\n## Overall Assessment\n\nThis is a well-reviewed, well-scoped plan \u2014 the two internal review rounds caught the real traps (in-list button unmount, switch-back leakage, reset-vs-empty-street) and the fixes are folded in correctly. The findings above are refinements around test coverage and understated blast radius, not flaws in the approach.\n\nSHIPWRIGHT_VERDICT: approve",
+      "via": "openrouter",
+      "status": "success"
+    },
+    "openai": {
+      "feedback": "1. **Category** security \u00b7 **Severity** high  \n   **Finding** Delaying autocomplete until the first keystroke protects the mode switch itself. If autocomplete then sends the entire displayed value, a one-character edit can send the retained manual address to Swiss Post, violating AC8.  \n   **Suggestion** Keep the retained address available for display and require a fresh search query before autocomplete resumes. Test both switching back without typing and editing the retained text, and inspect the request payload for manually entered text.\n\n2. **Category** edge-case \u00b7 **Severity** medium  \n   **Finding** The three manual inputs live in component state, but toggling to lookup unmounts them. The plan defines how to split a picked address, but leaves the round trip for incomplete manual input unspecified. For example, clearing only the street and toggling twice could lose the postcode and town or reconstruct the wrong street from the composed line.  \n   **Suggestion** Keep the manual street draft alongside the mode in `FormContainer` and reuse the existing `plz` and `ort` values. Clear the draft explicitly on form reset and invalidate it when lookup edits supersede the retained address. This also removes the need for a reset counter and keyed remount. Test a round trip with an empty street and populated locality fields.\n\n3. **Category** risk \u00b7 **Severity** medium  \n   **Finding** A single retry and a 300 ms delay bound the number of attempts, but a request that stalls can still keep the error state from appearing within the few seconds required by AC4. The planned HTTP 500 test only exercises prompt failures.  \n   **Suggestion** Confirm that the existing fetch path has a deadline that fits AC4, or add one. Test a stalled request, a retryable failure, and a 429. Ensure that leaving lookup mode cancels pending requests and retries so they cannot produce a late toast.\n\n4. **Category** approach \u00b7 **Severity** medium  \n   **Finding** The work breakdown still calls for unconditional `retry: 1` and names `address-street` as a manual error target, while the revised design requires a status-aware retry and uses `address-input`. AC10\u2019s locality hint appears in the review notes but has no implementation or test step.  \n   **Suggestion** Bring the file list and work breakdown into line with the revised design. Add a test that verifies a town mismatch shows the hint while leaving invoice generation available, and that correcting the town clears it.\n\nReusing the existing invoice fields, bundled locality data, and municipality selection logic is sound for this change. The plan needs clearer rules for what survives a mode switch, what can enter a lookup request, and how quickly lookup failures surface.\n\nSHIPWRIGHT_VERDICT: revise",
+      "via": "codex",
+      "status": "success"
+    }
+  },
+  "missing_legs": [],
+  "driver": "claude",
+  "driver_requested": "claude",
+  "codextender_active": false,
+  "mode": "iterate",
+  "capture": {
+    "run_id": "iterate-2026-12-05-manual-address-fallback",
+    "at": "2026-12-05T21:00:09.203970+00:00"
+  },
+  "verdicts": {
+    "glm": "approve",
+    "openai": "revise"
+  },
+  "statuses": {
+    "glm": "success",
+    "openai": "success"
+  },
+  "contradiction": {
+    "detected": false,
+    "comparable": true,
+    "requires_resolution": false,
+    "reason": "verdicts agree within one step: glm=approve, openai=revise"
+  }
+}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useStreetAutocomplete } from "@/hooks/useStreetAutocomplete";
 import { useToast } from "@/components/ui/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
@@ -22,14 +22,17 @@ interface StreetLookupProps {
   invalid?: boolean;
   /** Id of the help or error text under the field. */
   describedBy?: string;
+  /** Switches the form to typing the address by hand. */
+  onManualEntry?: () => void;
 }
 
-export const StreetLookup = ({ value, zipCode, onChange, invalid = false, describedBy }: StreetLookupProps) => {
+export const StreetLookup = ({ value, zipCode, onChange, invalid = false, describedBy, onManualEntry }: StreetLookupProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedStreet, setSelectedStreet] = useState<StreetSummary | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [inputRef, setInputRef] = useState<HTMLInputElement | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   
   const { suggestions = [], isLoading, error } = useStreetAutocomplete(
@@ -60,7 +63,7 @@ export const StreetLookup = ({ value, zipCode, onChange, invalid = false, descri
     if (error) {
       toast({
         title: "Fehler bei der Adresssuche",
-        description: "Bitte versuchen Sie es später erneut.",
+        description: "Sie können die Adresse auch manuell eingeben.",
         variant: "destructive",
       });
     }
@@ -75,15 +78,16 @@ export const StreetLookup = ({ value, zipCode, onChange, invalid = false, descri
   }, [zipCode, selectedStreet, onChange]);
 
   useEffect(() => {
+    // Presses inside the lookup (input and list, incl. its buttons) keep the list open, so their clicks arrive.
     const handleClickOutside = (event: MouseEvent) => {
-      if (!inputRef?.contains(event.target as Node)) {
+      if (!containerRef.current?.contains(event.target as Node)) {
         setShowSuggestions(false);
       }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [inputRef]);
+  }, []);
 
   const handleInputChange = (value: string) => {
     const parsed = parseAddressInput(value);
@@ -161,6 +165,7 @@ export const StreetLookup = ({ value, zipCode, onChange, invalid = false, descri
   const clearSelection = () => {
     setSelectedStreet(null);
     setSearchTerm("");
+    setShowSuggestions(false);
     onChange("", undefined, undefined);
     // Remove all street queries from the cache
     queryClient.removeQueries({ queryKey: ['streetSearch'] });
@@ -170,7 +175,7 @@ export const StreetLookup = ({ value, zipCode, onChange, invalid = false, descri
   };
 
   return (
-    <div className="relative street-lookup">
+    <div ref={containerRef} className="relative street-lookup">
       <StreetInput
         value={searchTerm}
         isLoading={isLoading}
@@ -200,6 +205,7 @@ export const StreetLookup = ({ value, zipCode, onChange, invalid = false, descri
         error={error}
         searchTerm={searchTerm}
         onSelect={handleSuggestionClick}
+        onManualEntry={onManualEntry}
       />
     </div>
   );

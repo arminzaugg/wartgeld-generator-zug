@@ -1,0 +1,14 @@
+{
+  "run_id": "iterate-2026-12-05-manual-address-fallback",
+  "date": "2026-12-05",
+  "section": "Iterate — change: manual address entry when the Swiss Post search is down",
+  "title": "Manual address entry as a fallback for the address search",
+  "context": "Postcode, town and municipality came only from a picked Swiss Post suggestion. When the lookup was down the form refused every address ('PLZ fehlt') after ~7 s of spinner, so no invoice could be made.",
+  "decision": "Add an always-available 'Adresse manuell eingeben' toggle with three fields (Strasse und Nr., PLZ, Ort) composing the same one-line address; per-field validation; 9 s client deadline, one retry only for a quick network/5xx failure, offline fails fast; switching back clears the address so hand-typed text never reaches the lookup.",
+  "consequences": "Invoices can be made during a lookup outage. A hand-typed address is not checked against Swiss Post; only the Zug postcode and a town hint guard it. The mode lives in FormContainer; the PDF and municipality logic are unchanged.",
+  "rationale": "Three fields keep postcode and town explicit, which drive the municipality proposal and Zug validation without parsing.",
+  "rejected": "One free-text line parsed into parts (fragile, unclear errors); auto-switching to manual on failure (surprising, loses typed text).",
+  "commit": "",
+  "architecture_impact": "data-flow",
+  "spec_ref": ""
+}

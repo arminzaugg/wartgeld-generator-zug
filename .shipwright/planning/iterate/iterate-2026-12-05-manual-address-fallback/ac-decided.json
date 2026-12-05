@@ -1,0 +1,149 @@
+{
+  "unattended": false,
+  "resolved_items": [
+    {
+      "kind": "change",
+      "ac": "FR-01.02.AC02",
+      "old_text": "- (E) Given the lookup service fails or Swiss Post does not answer in time, when the midwife types, then `Fehler bei der Adresssuche` is shown and no suggestion appears (iterate-2026-10-21-bunny-post-proxy).",
+      "new_text": "Given the address search fails or Swiss Post does not answer in time, when the midwife types, then \"Fehler bei der Adresssuche\" is shown within a few seconds (one retry at most, none after a rate-limit answer), no suggestion appears, and the message offers \"Adresse manuell eingeben\"; when the search finds nothing, the same offer is shown.",
+      "decided_by": "operator",
+      "confirmed": true
+    },
+    {
+      "kind": "add",
+      "owner_fr": "FR-01.01",
+      "new_text": "Given the invoice form is open, when the midwife clicks \"Adresse manuell eingeben\" under the address field, then three fields \"Strasse und Nr.\", \"PLZ\" and \"Ort\" replace the address search, pre-filled from an address already picked, and \"Adresse suchen\" switches back to an empty search without submitting the form, so a hand-typed address never reaches the address search.",
+      "files": [
+        "src/features/form/components/AddressFields.tsx",
+        "src/features/form/components/ManualAddressFields.tsx"
+      ],
+      "decided_by": "code",
+      "confirmed": false
+    },
+    {
+      "kind": "add",
+      "owner_fr": "FR-01.01",
+      "new_text": "Given the address search is unavailable, when the midwife enters Dorfstrasse 3, 6319 and Allenwinden by hand, then Baar is proposed as the responsible municipality and the generated invoice shows the address Dorfstrasse 3, 6319 Allenwinden and the Baar administration as recipient, and the hand-typed address is never sent to the address search.",
+      "files": [
+        "src/features/form/components/ManualAddressFields.tsx",
+        "e2e/manual-address.spec.ts"
+      ],
+      "decided_by": "code",
+      "confirmed": false
+    },
+    {
+      "kind": "add",
+      "owner_fr": "FR-01.01",
+      "new_text": "Given the address is entered by hand, when the midwife submits, then a missing street, a missing postcode, a postcode without 4 digits, a postcode outside the Canton of Zug or a missing town each stops the invoice with its own German message under that field, several at once if needed, and the summary entry moves focus to that field.",
+      "files": [
+        "src/services/form/formValidationService.ts",
+        "src/features/form/components/ErrorSummary.tsx"
+      ],
+      "decided_by": "code",
+      "confirmed": false
+    },
+    {
+      "kind": "add",
+      "owner_fr": "FR-01.01",
+      "new_text": "Given the address is entered by hand and a municipality was chosen, when only the street changes, then the choice is kept; when the postcode or town changes, the municipality is proposed again; resetting the form clears the three fields.",
+      "files": [
+        "src/features/form/components/ManualAddressFields.tsx"
+      ],
+      "decided_by": "code",
+      "confirmed": false
+    },
+    {
+      "kind": "add",
+      "owner_fr": "FR-01.01",
+      "new_text": "Given the address is entered by hand, when the town is not a locality of the typed Zug postcode, then a hint under the town field asks the midwife to check it, without blocking the invoice.",
+      "files": [
+        "src/features/form/components/ManualAddressFields.tsx"
+      ],
+      "decided_by": "code",
+      "confirmed": false
+    }
+  ],
+  "ac_decisions": [
+    {
+      "ac": "FR-01.02.AC02",
+      "mode": "asked",
+      "answer": "yes",
+      "kind": "change",
+      "answered_via": "operator",
+      "decided_by": "operator",
+      "confirmed": true
+    },
+    {
+      "ac": "FR-01.01.new",
+      "mode": "auto",
+      "answer": "auto",
+      "kind": "add",
+      "answered_via": "none",
+      "decided_by": "code",
+      "confirmed": false
+    },
+    {
+      "ac": "FR-01.01.new",
+      "mode": "auto",
+      "answer": "auto",
+      "kind": "add",
+      "answered_via": "none",
+      "decided_by": "code",
+      "confirmed": false
+    },
+    {
+      "ac": "FR-01.01.new",
+      "mode": "auto",
+      "answer": "auto",
+      "kind": "add",
+      "answered_via": "none",
+      "decided_by": "code",
+      "confirmed": false
+    },
+    {
+      "ac": "FR-01.01.new",
+      "mode": "auto",
+      "answer": "auto",
+      "kind": "add",
+      "answered_via": "none",
+      "decided_by": "code",
+      "confirmed": false
+    },
+    {
+      "ac": "FR-01.01.new",
+      "mode": "auto",
+      "answer": "auto",
+      "kind": "add",
+      "answered_via": "none",
+      "decided_by": "code",
+      "confirmed": false
+    }
+  ],
+  "counts": {
+    "total": 6,
+    "auto": 5,
+    "asked": 1,
+    "exempt": 0,
+    "restore": 0,
+    "unchanged": 0,
+    "answered_inline": 0,
+    "unconfirmed": 0,
+    "exempt_share": 0.0,
+    "restore_share": 0.0
+  },
+  "status": "ok",
+  "ac_mode": {
+    "mode": "ask",
+    "source": "default"
+  },
+  "run_id": "iterate-2026-12-05-manual-address-fallback",
+  "bind_id": "iterate-2026-12-05-manual-address-fallback",
+  "exemption_check": "tested against the current diff (15 file(s), 14 not observable)",
+  "surface": {
+    "observable": true,
+    "files": [
+      ".gitignore"
+    ],
+    "ignored": 14
+  }
+}

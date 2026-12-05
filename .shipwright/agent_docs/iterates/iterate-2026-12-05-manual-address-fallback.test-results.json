@@ -1,0 +1,143 @@
+{
+  "iterate_latest": {
+    "run_id": "iterate-2026-12-05-manual-address-fallback",
+    "date": "2026-12-05",
+    "unit": {
+      "status": "passed",
+      "passed": 455,
+      "skipped": 0,
+      "total": 455
+    },
+    "integration": {
+      "status": "not_run",
+      "passed": 0,
+      "skipped": 0,
+      "total": 0
+    },
+    "pgtap": {
+      "status": "not_run",
+      "passed": 0,
+      "skipped": 0,
+      "total": 0
+    },
+    "e2e": {
+      "status": "passed",
+      "passed": 31,
+      "skipped": 0,
+      "total": 31
+    },
+    "design_fidelity": {
+      "status": "not_run",
+      "passed": 0,
+      "total": 0
+    },
+    "smoke": {
+      "status": "not_run"
+    },
+    "degraded": [],
+    "test_completeness": {
+      "status": "complete",
+      "behaviors": [
+        {
+          "behavior": "Toggle swaps search and three fields, no submit, focus moves",
+          "disposition": "tested",
+          "evidence": "FormContainer.manualAddress.test.tsx 'swaps the search…' + e2e manual-address 'with the address search down…'"
+        },
+        {
+          "behavior": "Hand-typed address proposes Baar and prints address + recipient in the PDF",
+          "disposition": "tested",
+          "evidence": "e2e/manual-address.spec.ts 'an invoice is made from an address typed by hand'"
+        },
+        {
+          "behavior": "Failure and no-result states offer manual entry (mouse + keyboard), toast text",
+          "disposition": "tested",
+          "evidence": "StreetLookup.test.tsx 'offering manual entry' + e2e 'a failed search says so…'"
+        },
+        {
+          "behavior": "Retry once only for quick network/5xx; not time-out, slow, 4xx, unreadable",
+          "disposition": "tested",
+          "evidence": "useStreetAutocomplete.test.ts + StreetLookup 502/429 call counts"
+        },
+        {
+          "behavior": "9 s deadline in every browser incl. body read",
+          "disposition": "tested",
+          "evidence": "addressService.test.ts 'gives up…', 'answer that stops arriving'"
+        },
+        {
+          "behavior": "Offline shows unreachable message",
+          "disposition": "tested",
+          "evidence": "StreetLookup.test.tsx 'device is offline'"
+        },
+        {
+          "behavior": "Manual validation per field, several at once; search message mentions manual entry",
+          "disposition": "tested",
+          "evidence": "formValidationService.manual.test.ts"
+        },
+        {
+          "behavior": "Summary entries focus manual fields with field names",
+          "disposition": "tested",
+          "evidence": "ErrorSummary.test.tsx + FormContainer.manualAddress 'each summary entry focuses its field'"
+        },
+        {
+          "behavior": "Municipality kept on street edit, re-proposed on locality change",
+          "disposition": "tested",
+          "evidence": "FormContainer.manualAddress 'keeps a hand-chosen municipality…'"
+        },
+        {
+          "behavior": "Reset clears the fields, keeps manual mode",
+          "disposition": "tested",
+          "evidence": "FormContainer.manualAddress 'clears the three fields…'"
+        },
+        {
+          "behavior": "Nothing typed by hand reaches the lookup, incl. after switch-back",
+          "disposition": "tested",
+          "evidence": "FormContainer.manualAddress 'starts an empty search…' + e2e 'switching back…'"
+        },
+        {
+          "behavior": "Pre-fill from picked address and split of a full typed address",
+          "disposition": "tested",
+          "evidence": "manualAddress.test.ts manualFieldsOf + FormContainer.manualAddress 'splits a full address…'"
+        },
+        {
+          "behavior": "Town hint for a non-matching town, non-blocking",
+          "disposition": "tested",
+          "evidence": "ManualAddressFields.test.tsx hint cases"
+        },
+        {
+          "behavior": "Length limits, ids, fieldset/legend, per-field descriptions",
+          "disposition": "tested",
+          "evidence": "ManualAddressFields.test.tsx"
+        },
+        {
+          "behavior": "Clearing the search closes the list",
+          "disposition": "tested",
+          "evidence": "StreetLookup.test.tsx 'closes the list when the typed text is cleared'"
+        },
+        {
+          "behavior": "Older Safari without AbortSignal.timeout still looks up",
+          "disposition": "tested",
+          "evidence": "addressService.test.ts deadline tests (AbortController + setTimeout, no AbortSignal.timeout dependency)"
+        }
+      ],
+      "counts": {
+        "testable": 16,
+        "tested": 16,
+        "untestable": 0,
+        "untested_testable": 0
+      },
+      "enumeration_basis": {
+        "acs": 11,
+        "covered_acs": 11
+      }
+    },
+    "surface_verification": {
+      "surface": "web",
+      "runner": "npx playwright test",
+      "exit_code": 0,
+      "tests_run": 31,
+      "evidence_path": "/Users/openclaw/Engineering/nidea-invoice/.worktrees/manual-address-fallback/.shipwright/runs/iterate-2026-12-05-manual-address-fallback/surface_verification.log",
+      "timestamp": "2026-12-05T21:22:48.238Z",
+      "attempts": 1
+    }
+  }
+}

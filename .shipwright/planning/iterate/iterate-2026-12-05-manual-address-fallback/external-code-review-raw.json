@@ -1,0 +1,44 @@
+{
+  "review_schema": 2,
+  "success": true,
+  "provider": "codex",
+  "degraded": false,
+  "reviews_succeeded": 2,
+  "reviews_expected": 2,
+  "reviewed": true,
+  "reviews": {
+    "openai": {
+      "feedback": "- **Category** spec \u00b7 **Severity** medium \u00b7 **File:line** `src/services/api/addressService.ts:27`\n  - **Finding** AC4 requires a six-second timeout. In browsers without `AbortSignal.timeout`, the request has no deadline. A stalled lookup can stay in the loading state indefinitely, so the suggestion area never shows the outage message or its manual-entry button.\n  - **Suggestion** Use an `AbortController` with a six-second timer when `AbortSignal.timeout` is unavailable. Keep the deadline active through response parsing and clear the timer when the attempt finishes.\n\n- **Category** test \u00b7 **Severity** medium \u00b7 **File:line** `src/services/api/__tests__/addressService.test.ts:49`\n  - **Finding** The older-browser test uses `vi.spyOn` with the `'get'` accessor option, but `AbortSignal.timeout` is a static method. The spy setup throws before the lookup runs.\n  - **Suggestion** Stub the static property as `undefined` and restore its original descriptor after the test. Verify that a pending request in that environment still aborts at the deadline.\n\n- **Category** test \u00b7 **Severity** low \u00b7 **File:line** `src/services/api/__tests__/addressService.test.ts:38`\n  - **Finding** The timeout test makes `fetch` reject immediately. It would still pass if the implementation supplied a signal that never aborted, because it checks the signal\u2019s type and the exported constant separately.\n  - **Suggestion** Make the mock stay pending until its signal aborts. Verify that it remains pending before six seconds and rejects when the deadline expires.\n\n**Overall assessment** Ship-with-fixes. The manual-entry flow is consistent with the supplied diff, but the timeout fallback and its tests need correction before shipping. The workspace contained no runnable checkout, so this assessment is based on static review.\n\nSHIPWRIGHT_VERDICT: revise",
+      "via": "codex",
+      "status": "success"
+    },
+    "glm": {
+      "feedback": "## Findings\n\n- Category: regression\n  Severity: medium\n  File: src/services/form/formValidationService.ts:12 (`SEARCH_POSTCODE_MISSING`), src/components/StreetLookup/SuggestionsList.tsx:93 (`Adresssuche nicht erreichbar`), src/components/StreetLookup.tsx:66 (toast description), StreetLookup.tsx test:222 (`Ein Fehler ist aufgetreten` \u2192 renamed)\n  Finding: Several user-facing strings were changed or renamed (`Bitte w\u00e4hlen Sie die Adresse aus der Vorschlagsliste (PLZ fehlt)` \u2192 `\u2026oder geben Sie sie manuell ein (PLZ fehlt)`, `Ein Fehler ist aufgetreten` \u2192 `Adresssuche nicht erreichbar`, new toast text), but the diff contains no updates to the other existing test files that the verification command runs (`e2e/municipality.spec.ts`, `e2e/invoice-page.spec.ts`, the pre-existing `formValidationService.test.ts`, or any other test asserting the old strings). The spec record claims \"old lookup text grep'd and tests updated\", yet no such updates appear here.\n  Suggestion: Verify/grep the old strings across the whole repo and include the necessary updates to the existing test files in this change; otherwise the verification command will fail.\n\n- Category: spec\n  Severity: medium\n  File: src/hooks/useStreetAutocomplete.ts:14\u201319 / src/services/api/addressService.ts:11\n  Finding: AC4's rationale is that \"the error shows within seconds instead of after three retries\", but a stalled request is retried once after the full 6 s timeout: worst case \u2248 6 s + 300 ms + 6 s \u2248 12.3 s before the error appears \u2014 not seconds. The \"at most once\" rule is met literally, the intent is not.\n  Suggestion: Either skip the retry when the failure was a timeout (status undefined + DOMException/TimeoutError), or shorten the timeout on the retry attempt.\n\n- Category: test\n  Severity: low\n  File: src/services/api/__tests__/addressService.test.ts:41\u201349\n  Finding: The timeout test mocks `fetch` as *rejecting immediately* with a `TimeoutError`; nothing verifies that a genuinely hanging fetch is actually aborted by the `AbortSignal.timeout(6000)` deadline (e.g. a never-resolving fetch plus fake timers or a short exported timeout constant used in the test). A missing `signal` would still pass this test.\n  Suggestion: Add a test where `fetch` never resolves and `AbortSignal.timeout` is stubbed with a short duration, asserting the rejection comes from the abort path. Also, the `LOOKUP_TIMEOUT_MS <= 6000` assertion is tautological against the exported constant.\n\n- Category: edge-case\n  Severity: low\n  File: src/features/form/components/ManualAddressFields.tsx:19\u201325\n  Finding: `FieldError` is rendered unconditionally with a possibly-undefined `message` (e.g. `<FieldError id=\"address-plz-error\" message={errors.plz} />`), unlike the search mode where it is conditionally rendered. If `FieldError` renders a wrapper element for falsy messages, empty error slots sit under every field; the component tests never assert absence of the error element when no error is set.\n  Suggestion: Add a `queryByText`/`queryByRole` assertion that no error element (or an empty one) is rendered when `errors` is empty, or guard the renders with `errors.plz && \u2026`.\n\n- Category: edge-case\n  Severity: low\n  File: src/features/form/components/FormContainer.tsx:115\u2013126 (`handleManualChange`)\n  Finding: Typing in the `ort` field clears a stale `ort` error, but typing in `plz` or `street` does not clear stale `plz`/`address` errors via the immediate path \u2014 it relies on the re-check effect, which only runs while `submitAttempted` and only re-derives `plz`/`ort`/`gemeindeBfs`. This is consistent (street edits keep the address error until re-validated correctly), but note the re-check effect's dependency array is not visible in the diff; if `manualAddress` is missing from its deps, a mode switch after a failed submit would re-validate with a stale mode.\n  Suggestion: Confirm `manualAddress` is in the re-check effect's dependency array; add a component test that fails submit in search mode, switches to manual, and checks the re-validated messages are the manual-mode ones.\n\nEverything else checks out against the ACs: mode toggle always present with `type=\"button\"` (AC1/AC11), manual pre-fill and privacy-safe switch-back (AC8/AC9, with E2E asserting no request), per-field validation wording (AC5), municipality survival rules (AC6), reset (AC7), town hint (AC10), and the once-only retry for 5xx/network with no 4xx retry (AC4, predicate well-tested). The click-outside fix via `containerRef` correctly resolves the unclickable in-list button.\n\nOverall: solid, well-tested implementation; the string-change regression risk and the timeout-retry duration should be resolved before shipping.\n\nSHIPWRIGHT_VERDICT: revise",
+      "via": "openrouter",
+      "status": "success"
+    }
+  },
+  "missing_legs": [],
+  "driver": "claude",
+  "driver_requested": "claude",
+  "codextender_active": false,
+  "mode": "code",
+  "capture": {
+    "run_id": "iterate-2026-12-05-manual-address-fallback",
+    "at": "2026-12-05T21:14:12.419514+00:00"
+  },
+  "verdicts": {
+    "openai": "revise",
+    "glm": "revise"
+  },
+  "statuses": {
+    "openai": "success",
+    "glm": "success"
+  },
+  "contradiction": {
+    "detected": false,
+    "comparable": true,
+    "requires_resolution": false,
+    "reason": "verdicts agree within one step: glm=revise, openai=revise"
+  }
+}

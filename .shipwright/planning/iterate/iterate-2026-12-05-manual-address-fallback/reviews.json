@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "run_id": "iterate-2026-12-05-manual-address-fallback",
+  "reviews": {
+    "self": {
+      "review_type": "self",
+      "status": "completed",
+      "findings_count": 0,
+      "findings": [],
+      "provider": null,
+      "completed_at": "2026-12-05T21:13:32.681955+00:00",
+      "disposition": null,
+      "recorded_by": "self-review",
+      "parse_status": null,
+      "raw_excerpt": null
+    },
+    "plan": {
+      "review_type": "plan",
+      "status": "completed",
+      "findings_count": 7,
+      "findings": [
+        {
+          "severity": "medium",
+          "category": "risk",
+          "file": null,
+          "line": null,
+          "finding": "AC5 changes the lookup-mode postcode-missing message (\"now also mentions manual entry\"). Every existing unit/E2E assertion on that exact string (lookup mode) will break if the message is edited in one shared code path, and conversely the manual-mode variants must not leak into lookup mode. The plan acknowledges mode-aware validation but doesn't call out string-key separation explicitly.",
+          "suggestion": "Use distinct message constants per mode; run the full existing test suite early (F0) and grep for the old message text before editing.",
+          "source": "external-review"
+        },
+        {
+          "severity": "medium",
+          "category": "edge-case",
+          "file": null,
+          "line": null,
+          "finding": "AC6 (hand-chosen municipality survives street edits) and AC9 (switch keeps postcode/town/municipality \"until she edits\") interact with the reset-counter-as-`key` fix: remounting `ManualAddressFields` on reset will also discard a hand-chosen municipality that AC6 says should survive street edits — but only when a reset happened, which is the intent. However, switching from manual back to lookup then re-entering manual mode: nothing states whether partially-typed manual values are restored (component-local state is lost on mode switch since `ManualAddressFields` unmounts). The plan stores composed values in `FormContainer` form state, so pre-fill on re-entry should work — but this is untested.",
+          "suggestion": "Add a component test for lookup → manual → lookup → manual round-trip preserving the typed values via `splitPickedAddress` pre-fill from form state.",
+          "source": "external-review"
+        },
+        {
+          "severity": "medium",
+          "category": "dependency",
+          "file": null,
+          "line": null,
+          "finding": "AC4's retry predicate (\"network error or 5xx, never 4xx\") requires the lookup error to carry the HTTP status through to `useStreetAutocomplete`'s retry logic. The plan mentions \"lookup errors carry the HTTP status\" only in the component-hierarchy notes; if the current error type doesn't include status, this is a cross-file change (fetch wrapper + hook + component) not fully reflected in the file table.",
+          "suggestion": "Confirm/extend the lookup error type in the file list (the fetch layer, not just the hook), and make the hook test assert both cases: one retry on 500, zero retries on 429.",
+          "source": "external-review"
+        },
+        {
+          "severity": "low",
+          "category": "edge-case",
+          "file": null,
+          "line": null,
+          "finding": "AC9's \"focus moves to the first field of the mode switched to\" appears in the spec but not in the test strategy (component tests cover toggle, pre-fill, errors — not focus).",
+          "suggestion": "Add a focus assertion to the toggle component test (and the E2E for the suggestion-button path, AC11 keyboard support).",
+          "source": "external-review"
+        },
+        {
+          "severity": "low",
+          "category": "edge-case",
+          "file": null,
+          "line": null,
+          "finding": "AC10's town/PLZ hint needs a locality lookup (postcode → localities) accessible from the form feature. The plan implies it exists (municipality proposal uses it) but doesn't name the module/import; if locality data lives behind the municipality service, `ManualAddressFields`/validation needs that dependency wired.",
+          "suggestion": "Name the locality-source module in the file table and unit-test the hint for a matching and non-matching town (e.g. 6319/Allenwinden vs 6319/Zug).",
+          "source": "external-review"
+        },
+        {
+          "severity": "low",
+          "category": "risk",
+          "file": null,
+          "line": null,
+          "finding": "Moving `mode` from `AddressFields` to `FormContainer` (per internal review) means `FormContainer`'s props/state and its existing tests change; the file-table entry for `FormContainer` mentions targets and error clearing but not the mode lift or reset counter. Understated blast radius could surprise during implementation.",
+          "suggestion": "Update the `FormContainer` row to include mode state + reset counter; verify existing `FormContainer` tests still pass unmodified where possible.",
+          "source": "external-review"
+        },
+        {
+          "severity": "low",
+          "category": "security",
+          "file": null,
+          "line": null,
+          "finding": "AC8 (no manual text to lookup) is tested via \"no `/api/address` request while typing manually\" — good — but the switch-back case (kept text not sent until first keystroke) is only in component tests; the plan-review fix called for an E2E assertion there. Make sure the switch-back no-request assertion lands in E2E, not only Vitest.",
+          "suggestion": "Extend `manual-address.spec.ts` with a switch-back + assert-no-request step.  No over-production concerns: the three-field option matches the interview, the rejected single-line-parsing alternative is correctly reasoned, and reuse of `applyAddressChange`/existing components keeps the footprint small.",
+          "source": "external-review"
+        }
+      ],
+      "provider": "codex",
+      "completed_at": "2026-12-05T21:01:20.210284+00:00",
+      "disposition": null,
+      "recorded_by": "external-review-json",
+      "parse_status": "partial",
+      "raw_excerpt": "[glm] ## Review Findings\n\n- **Category: risk — Severity: medium**\n  **Finding:** AC5 changes the lookup-mode postcode-missing message (\"now also mentions manual entry\"). Every existing unit/E2E assertion on that exact string (lookup mode) will break if the message is edited in one shared code path, and conversely the manual-mode variants must not leak into lookup mode. The plan acknowledges mode-aware validation but doesn't call out string-key separation explicitly.\n  **Suggestion:** Use distinct message constants per mode; run the full existing test suite early (F0) and grep for the old message text before editing.\n\n- **Category: edge-case — Severity: medium**\n  **Finding:** AC6 (hand-chosen municipality survives street edits) and AC9 (switch keeps postcode/town/municipality \"until she edits\") interact with the reset-counter-as-`key` fix: remounting `ManualAddressFields` on reset will also discard a hand-chosen municipality that AC6 says should survive street edits — but only when a reset happened, which is the intent. However, switching *from* manual *back to lookup* then re-entering manual mode: nothing states whether partially-typed manual values are restored (component-local state is lost on mode switch since `ManualAddressFields` unmounts). The plan stores composed values in `FormContainer` form state, so pre-fill on re-entry should work — but this is untested.\n  **Suggestion:** Add a component test for lookup → manual → lookup → manual round-trip preserving the typed values via `splitPickedAddress` pre-fill from form state.\n\n- **Category: dependency — Severity: medium**\n  **Finding:** AC4's retry predicate (\"network error or 5xx, never 4xx\") requires the lookup error to carry the HTTP status through to `useStreetAutocomplete`'s retry logic. The plan mentions \"lookup errors carry the HTTP status\" only in the component-hierarchy notes; if the current error type doesn't include status, this is a cross-file change (fetch wrapper + hook + component) not ful […truncated]\n\n[openai] 1. **Category** security · **Severity** high  \n   **Finding** Delaying autocomplete until the first keystroke protects the mode switch itself. If autocomplete then sends the entire displayed value, a one-character edit can send the retained manual address to Swiss Post, violating AC8.  \n   **Suggestion** Keep the retained address available for display and require a fresh search query before autocomplete resumes. Test both switching back without typing and editing the retained text, and inspect the request payload for manually entered text.\n\n2. **Category** edge-case · **Severity** medium  \n   **Finding** The three manual inputs live in component state, but toggling to lookup unmounts them. The plan defines how to split a picked address, but leaves the round trip for incomplete manual input unspecified. For example, clearing only the street and toggling twice could lose the postcode and town or reconstruct the wrong street from the composed line.  \n   **Suggestion** Keep the manual street draft alongside the mode in `FormContainer` and reuse the existing `plz` and `ort` values. Clear the draft explicitly on form reset and invalidate it when lookup edits supersede the retained address. This also removes the need for a reset counter and keyed remount. Test a round trip with an empty street and populated locality fields.\n\n3. **Category** risk · **Severity** medium  \n   **Finding** A single retry and a 300 ms delay bound the number of attempts, but a request that stalls can still keep the error state from appearing within the few seconds required by AC4. The planned HTTP 500 test only exercises prompt failures.  \n   **Suggestion** Confirm that the existing fetch path has a deadline that fits AC4, or add one. Test a stalled request, a retryable failure, and a 429. Ensure that leaving lookup mode cancels pending requests and retries so they cannot produce a late toast.\n\n4. **Category** approach · **Severity** medium  \n   **Finding** The work breakdown still ca […truncated]",
+      "verdicts": {
+        "glm": "approve",
+        "openai": "revise"
+      }
+    },
+    "code": {
+      "review_type": "code",
+      "status": "completed",
+      "findings_count": 6,
+      "findings": [
+        {
+          "severity": "low",
+          "category": "correctness",
+          "file": "src/services/api/addressService.ts",
+          "line": null,
+          "finding": "response.json() aborted by the deadline throws a raw AbortError, which shouldRetryLookup retries (up to ~12 s); a JSON SyntaxError on 200 is retried too.",
+          "suggestion": "Wrap response.json() into AddressLookupError (timedOut / 2xx status) and add a fake-timer test for a never-finishing body.",
+          "source": "code-reviewer"
+        },
+        {
+          "severity": "low",
+          "category": "readability",
+          "file": "src/features/form/components/FormContainer.tsx",
+          "line": 136,
+          "finding": "Clearing the ort error in handleManualChange is redundant with the re-check effect.",
+          "suggestion": "Delete the line.",
+          "source": "code-reviewer"
+        },
+        {
+          "severity": "low",
+          "category": "readability",
+          "file": "src/features/form/components/__tests__/ManualAddressFields.test.tsx",
+          "line": null,
+          "finding": "Test title promises three cases but checks one.",
+          "suggestion": "Rename.",
+          "source": "code-reviewer"
+        },
+        {
+          "severity": "low",
+          "category": "correctness",
+          "file": "src/features/form/components/ErrorSummary.tsx",
+          "line": 11,
+          "finding": "Manual-mode street entry is labelled 'Adresse' but focuses 'Strasse und Nr.'.",
+          "suggestion": "Use label 'Strasse und Nr.' in manual mode.",
+          "source": "code-reviewer"
+        },
+        {
+          "severity": "low",
+          "category": "correctness",
+          "file": "src/components/StreetLookup/SuggestionsList.tsx",
+          "line": null,
+          "finding": "E2E reaches the in-list button with focus() instead of Tab; Escape on the button does not close the list.",
+          "suggestion": "Use Tab in the E2E; optionally handle Escape on the list.",
+          "source": "code-reviewer"
+        },
+        {
+          "severity": "low",
+          "category": "readability",
+          "file": "src/features/form/components/DateAndMunicipalityFields.tsx",
+          "line": 58,
+          "finding": "'Zuerst Adresse auswählen' does not fit manual entry.",
+          "suggestion": "Use 'Zuerst Adresse angeben'.",
+          "source": "code-reviewer"
+        }
+      ],
+      "provider": null,
+      "completed_at": "2026-12-05T21:17:34.736026+00:00",
+      "disposition": null,
+      "recorded_by": "code-reviewer",
+      "parse_status": null,
+      "raw_excerpt": null,
+      "model_tier": "inherit"
+    },
+    "doubt": {
+      "review_type": "doubt",
+      "status": "completed",
+      "findings_count": 3,
+      "findings": [
+        {
+          "severity": "medium",
+          "category": "hidden coupling & blast radius",
+          "file": "src/features/form/components/FormContainer.tsx; src/features/form/manualAddress.ts",
+          "line": null,
+          "finding": "Claim under doubt: switching to manual entry pre-fills the fields correctly — Free text 'Dorfstrasse 3, 6319 Allenwinden' typed in a failed search goes whole into the street field; after filling PLZ/Ort the PDF prints the postcode and town twice.",
+          "suggestion": "Parse free text into street/PLZ/town on switch, with a test.",
+          "source": "doubt-reviewer"
+        },
+        {
+          "severity": "low",
+          "category": "concurrency & ordering",
+          "file": "src/services/api/addressService.ts; src/hooks/useStreetAutocomplete.ts; src/App.tsx",
+          "line": null,
+          "finding": "Claim under doubt: a failed search says so within a few seconds; an outage always shows 'Adresssuche nicht erreichbar' — (a) 6 s client deadline undercuts the edge's 8 s and a slow 5xx retry can take ~12 s; (b) offline, react-query pauses the query and the list says 'Keine Adresse gefunden'.",
+          "suggestion": "Bound total time; networkMode 'always' for the street query.",
+          "source": "doubt-reviewer"
+        },
+        {
+          "severity": "low",
+          "category": "hidden coupling & blast radius",
+          "file": "src/components/StreetLookup.tsx",
+          "line": null,
+          "finding": "Claim under doubt: widening click-outside only affects the new in-list button — The clear (X) button is now inside the container, so pressing it leaves an empty-hint panel open.",
+          "suggestion": "Close the list in clearSelection.",
+          "source": "doubt-reviewer"
+        }
+      ],
+      "provider": null,
+      "completed_at": "2026-12-05T21:21:12.327956+00:00",
+      "disposition": null,
+      "recorded_by": "doubt-reviewer",
+      "parse_status": null,
+      "raw_excerpt": null,
+      "model_tier": "inherit"
+    },
+    "external_code": {
+      "review_type": "external_code",
+      "status": "completed",
+      "findings_count": 5,
+      "findings": [
+        {
+          "severity": "medium",
+          "category": "regression",
+          "file": "src/services/form/formValidationService.ts:12 (`SEARCH_POSTCODE_MISSING`), src/components/StreetLookup/SuggestionsList.tsx:93 (`Adresssuche nicht erreichbar`), src/components/StreetLookup.tsx:66 (toast description), StreetLookup.tsx test:222 (`Ein Fehler ist aufgetreten` → renamed)",
+          "line": null,
+          "finding": "Several user-facing strings were changed or renamed (`Bitte wählen Sie die Adresse aus der Vorschlagsliste (PLZ fehlt)` → `…oder geben Sie sie manuell ein (PLZ fehlt)`, `Ein Fehler ist aufgetreten` → `Adresssuche nicht erreichbar`, new toast text), but the diff contains no updates to the other existing test files that the verification command runs (`e2e/municipality.spec.ts`, `e2e/invoice-page.spec.ts`, the pre-existing `formValidationService.test.ts`, or any other test asserting the old strings). The spec record claims \"old lookup text grep'd and tests updated\", yet no such updates appear here.",
+          "suggestion": "Verify/grep the old strings across the whole repo and include the necessary updates to the existing test files in this change; otherwise the verification command will fail.",
+          "source": "external-review"
+        },
+        {
+          "severity": "medium",
+          "category": "spec",
+          "file": "src/hooks/useStreetAutocomplete.ts:14–19 / src/services/api/addressService.ts",
+          "line": 11,
+          "finding": "AC4's rationale is that \"the error shows within seconds instead of after three retries\", but a stalled request is retried once after the full 6 s timeout: worst case ≈ 6 s + 300 ms + 6 s ≈ 12.3 s before the error appears — not seconds. The \"at most once\" rule is met literally, the intent is not.",
+          "suggestion": "Either skip the retry when the failure was a timeout (status undefined + DOMException/TimeoutError), or shorten the timeout on the retry attempt.",
+          "source": "external-review"
+        },
+        {
+          "severity": "low",
+          "category": "test",
+          "file": "src/services/api/__tests__/addressService.test.ts:41–49",
+          "line": null,
+          "finding": "The timeout test mocks `fetch` as rejecting immediately with a `TimeoutError`; nothing verifies that a genuinely hanging fetch is actually aborted by the `AbortSignal.timeout(6000)` deadline (e.g. a never-resolving fetch plus fake timers or a short exported timeout constant used in the test). A missing `signal` would still pass this test.",
+          "suggestion": "Add a test where `fetch` never resolves and `AbortSignal.timeout` is stubbed with a short duration, asserting the rejection comes from the abort path. Also, the `LOOKUP_TIMEOUT_MS <= 6000` assertion is tautological against the exported constant.",
+          "source": "external-review"
+        },
+        {
+          "severity": "low",
+          "category": "edge-case",
+          "file": "src/features/form/components/ManualAddressFields.tsx:19–25",
+          "line": null,
+          "finding": "FieldError` is rendered unconditionally with a possibly-undefined `message` (e.g. `<FieldError id=\"address-plz-error\" message={errors.plz} />`), unlike the search mode where it is conditionally rendered. If `FieldError` renders a wrapper element for falsy messages, empty error slots sit under every field; the component tests never assert absence of the error element when no error is set.",
+          "suggestion": "Add a `queryByText`/`queryByRole` assertion that no error element (or an empty one) is rendered when `errors` is empty, or guard the renders with `errors.plz && …`.",
+          "source": "external-review"
+        },
+        {
+          "severity": "low",
+          "category": "edge-case",
+          "file": "src/features/form/components/FormContainer.tsx:115–126 (`handleManualChange`)",
+          "line": null,
+          "finding": "Typing in the `ort` field clears a stale `ort` error, but typing in `plz` or `street` does not clear stale `plz`/`address` errors via the immediate path — it relies on the re-check effect, which only runs while `submitAttempted` and only re-derives `plz`/`ort`/`gemeindeBfs`. This is consistent (street edits keep the address error until re-validated correctly), but note the re-check effect's dependency array is not visible in the diff; if `manualAddress` is missing from its deps, a mode switch after a failed submit would re-validate with a stale mode.",
+          "suggestion": "Confirm `manualAddress` is in the re-check effect's dependency array; add a component test that fails submit in search mode, switches to manual, and checks the re-validated messages are the manual-mode ones.  Everything else checks out against the ACs: mode toggle always present with `type=\"button\"` (AC1/AC11), manual pre-fill and privacy-safe switch-back (AC8/AC9, with E2E asserting no request), per-field validation wording (AC5), municipality survival rules (AC6), reset (AC7), town hint (AC10), and the once-only retry for 5xx/network with no 4xx retry (AC4, predicate well-tested). The click-outside fix via `containerRef` correctly resolves the unclickable in-list button.  Overall: solid, well-tested implementation; the string-change regression risk and the timeout-retry duration should be resolved before shipping.  SHIPWRIGHT_VERDICT: revise",
+          "source": "external-review"
+        }
+      ],
+      "provider": "codex",
+      "completed_at": "2026-12-05T21:15:48.183862+00:00",
+      "disposition": null,
+      "recorded_by": "external-review-json",
+      "parse_status": "partial",
+      "raw_excerpt": "[glm] ## Findings\n\n- Category: regression\n  Severity: medium\n  File: src/services/form/formValidationService.ts:12 (`SEARCH_POSTCODE_MISSING`), src/components/StreetLookup/SuggestionsList.tsx:93 (`Adresssuche nicht erreichbar`), src/components/StreetLookup.tsx:66 (toast description), StreetLookup.tsx test:222 (`Ein Fehler ist aufgetreten` → renamed)\n  Finding: Several user-facing strings were changed or renamed (`Bitte wählen Sie die Adresse aus der Vorschlagsliste (PLZ fehlt)` → `…oder geben Sie sie manuell ein (PLZ fehlt)`, `Ein Fehler ist aufgetreten` → `Adresssuche nicht erreichbar`, new toast text), but the diff contains no updates to the other existing test files that the verification command runs (`e2e/municipality.spec.ts`, `e2e/invoice-page.spec.ts`, the pre-existing `formValidationService.test.ts`, or any other test asserting the old strings). The spec record claims \"old lookup text grep'd and tests updated\", yet no such updates appear here.\n  Suggestion: Verify/grep the old strings across the whole repo and include the necessary updates to the existing test files in this change; otherwise the verification command will fail.\n\n- Category: spec\n  Severity: medium\n  File: src/hooks/useStreetAutocomplete.ts:14–19 / src/services/api/addressService.ts:11\n  Finding: AC4's rationale is that \"the error shows within seconds instead of after three retries\", but a stalled request is retried once after the full 6 s timeout: worst case ≈ 6 s + 300 ms + 6 s ≈ 12.3 s before the error appears — not seconds. The \"at most once\" rule is met literally, the intent is not.\n  Suggestion: Either skip the retry when the failure was a timeout (status undefined + DOMException/TimeoutError), or shorten the timeout on the retry attempt.\n\n- Category: test\n  Severity: low\n  File: src/services/api/__tests__/addressService.test.ts:41–49\n  Finding: The timeout test mocks `fetch` as *rejecting immediately* with a `TimeoutError`; nothing verifies that a genuinely hanging fetch is actua […truncated]\n\n[openai] - **Category** spec · **Severity** medium · **File:line** `src/services/api/addressService.ts:27`\n  - **Finding** AC4 requires a six-second timeout. In browsers without `AbortSignal.timeout`, the request has no deadline. A stalled lookup can stay in the loading state indefinitely, so the suggestion area never shows the outage message or its manual-entry button.\n  - **Suggestion** Use an `AbortController` with a six-second timer when `AbortSignal.timeout` is unavailable. Keep the deadline active through response parsing and clear the timer when the attempt finishes.\n\n- **Category** test · **Severity** medium · **File:line** `src/services/api/__tests__/addressService.test.ts:49`\n  - **Finding** The older-browser test uses `vi.spyOn` with the `'get'` accessor option, but `AbortSignal.timeout` is a static method. The spy setup throws before the lookup runs.\n  - **Suggestion** Stub the static property as `undefined` and restore its original descriptor after the test. Verify that a pending request in that environment still aborts at the deadline.\n\n- **Category** test · **Severity** low · **File:line** `src/services/api/__tests__/addressService.test.ts:38`\n  - **Finding** The timeout test makes `fetch` reject immediately. It would still pass if the implementation supplied a signal that never aborted, because it checks the signal’s type and the exported constant separately.\n  - **Suggestion** Make the mock stay pending until its signal aborts. Verify that it remains pending before six seconds and rejects when the deadline expires.\n\n**Overall assessment** Ship-with-fixes. The manual-entry flow is consistent with the supplied diff, but the timeout fallback and its tests need correction before shipping. The workspace contained no runnable checkout, so this assessment is based on static review.\n\nSHIPWRIGHT_VERDICT: revise",
+      "verdicts": {
+        "openai": "revise",
+        "glm": "revise"
+      }
+    },
+    "spec": {
+      "review_type": "spec",
+      "status": "completed",
+      "findings_count": 0,
+      "findings": [],
+      "provider": null,
+      "completed_at": "2026-12-05T21:15:48.108613+00:00",
+      "disposition": null,
+      "recorded_by": "spec-reviewer",
+      "parse_status": null,
+      "raw_excerpt": null,
+      "model_tier": "inherit",
+      "ac_verdicts": [
+        {
+          "ac": "FR-01.02.AC02",
+          "verdict": "matches",
+          "diff_location": "src/hooks/useStreetAutocomplete.ts",
+          "reason": "AddressLookupError with status, 6 s time-out, one retry for network/5xx, none for 4xx; error and no-result states offer manual entry.",
+          "weakens": false
+        },
+        {
+          "ac": "item-2",
+          "verdict": "matches",
+          "diff_location": "src/features/form/components/FormContainer.tsx",
+          "reason": "Toggle swaps in the three fields pre-filled via streetOfAddress; 'Adresse suchen' clears and remounts an empty lookup.",
+          "weakens": false
+        },
+        {
+          "ac": "item-3",
+          "verdict": "matches",
+          "diff_location": "src/features/form/components/FormContainer.tsx",
+          "reason": "Manual fields compose the address through applyAddressChange; E2E confirms Baar, PDF address and recipient, no lookup request.",
+          "weakens": false
+        },
+        {
+          "ac": "item-4",
+          "verdict": "matches",
+          "diff_location": "src/services/form/formValidationService.ts",
+          "reason": "Per-field manual validation; ErrorSummary targets the manual fields.",
+          "weakens": false
+        },
+        {
+          "ac": "item-5",
+          "verdict": "matches",
+          "diff_location": "src/features/form/components/FormContainer.tsx",
+          "reason": "sameLocality keeps the hand-chosen municipality on street edits; reset clears the street.",
+          "weakens": false
+        },
+        {
+          "ac": "item-6",
+          "verdict": "matches",
+          "diff_location": "src/features/form/components/ManualAddressFields.tsx",
+          "reason": "Town hint via isOfferedLocality, description only, never blocks.",
+          "weakens": false
+        }
+      ]
+    },
+    "plan_internal": {
+      "review_type": "plan_internal",
+      "status": "completed",
+      "findings_count": 0,
+      "findings": [],
+      "provider": null,
+      "completed_at": "2026-12-05T21:00:03.716160+00:00",
+      "disposition": null,
+      "recorded_by": "opus-plan-reviewer",
+      "parse_status": null,
+      "raw_excerpt": null,
+      "model_tier": "inherit"
+    },
+    "architecture_internal": {
+      "review_type": "architecture_internal",
+      "status": "completed",
+      "findings_count": 0,
+      "findings": [],
+      "provider": null,
+      "completed_at": "2026-12-05T21:00:03.776486+00:00",
+      "disposition": null,
+      "recorded_by": "architecture-internal-reviewer",
+      "parse_status": null,
+      "raw_excerpt": null,
+      "model_tier": "inherit"
+    }
+  }
+}

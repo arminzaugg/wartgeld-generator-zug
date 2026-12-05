@@ -1,0 +1,44 @@
+{
+  "review_schema": 2,
+  "success": true,
+  "provider": "codex",
+  "degraded": false,
+  "reviews_succeeded": 2,
+  "reviews_expected": 2,
+  "reviewed": true,
+  "reviews": {
+    "glm": {
+      "feedback": "1. **The question, answered in one sentence.** No new standing mechanism is needed \u2014 this is a UI mode toggle inside an existing form, and that is the right shape.\n\n2. **The smallest thing that would do** \u2014 exactly Option A: a toggle between lookup and three typed fields, reusing the existing offline postcode/municipality data. No new service, no stored state, no persistence.\n\n3. **What it costs to keep** \u2014 two modes in one form component, and a growing set of validation/hint rules (AC5, AC10) that every future change to the address block must keep consistent across both modes. That is real but bounded; it is UI-local, not infrastructure.\n\n4. **What it forecloses** \u2014 none identified.\n\n**Findings**\n\n- Category: simpler-alternative\n- Severity: low\n- Finding: Option B (single typed line parsed into postcode/town) would be one input instead of three and no mode switch, but its parsing and error messaging are messier and it cannot do the per-field validation and PLZ\u2194Ort hint the spec reasonably asks for; it saves a small amount of code at the cost of a worse fallback in the exact scenario (lookup down) that motivates the change.\n- Suggestion: Keep Option A. If anything could be trimmed, AC9's bidirectional pre-fill/keep rules and AC4's one-retry policy are the most detail for the least user value \u2014 consider relaxing AC9 to \"clear on switch\" if implementation drags \u2014 but neither justifies revising the approach.\n\nOption C is not viable: the lookup being down currently blocks all invoicing, which is the core job of the app.\n\nSHIPWRIGHT_VERDICT: approve",
+      "via": "openrouter",
+      "status": "success"
+    },
+    "openai": {
+      "feedback": "Approve option A because the existing invoice form should support completion during a Swiss Post outage.\n\nThe smallest change is an always-available switch to three manual fields that feed the existing address data and local postcode and municipality checks.\n\nThe ongoing cost is maintaining both entry paths when shared address rules change.\n\n**What it forecloses:** none identified\n\nNo findings.\n\nSHIPWRIGHT_VERDICT: approve",
+      "via": "codex",
+      "status": "success"
+    }
+  },
+  "missing_legs": [],
+  "driver": "claude",
+  "driver_requested": "claude",
+  "codextender_active": false,
+  "mode": "architecture",
+  "capture": {
+    "run_id": "iterate-2026-12-05-manual-address-fallback",
+    "at": "2026-12-05T21:00:27.989975+00:00"
+  },
+  "verdicts": {
+    "glm": "approve",
+    "openai": "approve"
+  },
+  "statuses": {
+    "glm": "success",
+    "openai": "success"
+  },
+  "contradiction": {
+    "detected": false,
+    "comparable": true,
+    "requires_resolution": false,
+    "reason": "verdicts agree within one step: glm=approve, openai=approve"
+  }
+}
