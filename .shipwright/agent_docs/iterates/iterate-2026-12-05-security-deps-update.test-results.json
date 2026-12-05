@@ -1,0 +1,93 @@
+{
+  "iterate_latest": {
+    "run_id": "iterate-2026-12-05-security-deps-update",
+    "date": "2026-12-05",
+    "unit": {
+      "status": "passed",
+      "passed": 455,
+      "skipped": 0,
+      "total": 455
+    },
+    "integration": {
+      "status": "not_run",
+      "passed": 0,
+      "skipped": 0,
+      "total": 0
+    },
+    "pgtap": {
+      "status": "not_run",
+      "passed": 0,
+      "skipped": 0,
+      "total": 0
+    },
+    "e2e": {
+      "status": "passed",
+      "passed": 31,
+      "skipped": 0,
+      "total": 31
+    },
+    "design_fidelity": {
+      "status": "skipped",
+      "passed": 0,
+      "total": 0
+    },
+    "smoke": {
+      "status": "skipped"
+    },
+    "degraded": [],
+    "test_completeness": {
+      "status": "complete",
+      "behaviors": [
+        {
+          "behavior": "All open Dependabot/npm audit advisories resolved",
+          "disposition": "tested",
+          "evidence": "npm audit: 15 -> 0 vulnerabilities (react-router 7.18.7, dompurify 3.5.1, hono 4.13.23, @hono/node-server 2.1.11, minimatch 11.0.10, glob, cross-spawn 7.1.2, ws 8.23.1)"
+        },
+        {
+          "behavior": "Navigation between invoice, settings and information pages unchanged (FR-01.08.AC01) on react-router 7",
+          "disposition": "tested",
+          "evidence": "Playwright 31/31 against built site incl. routing specs; vitest 455/455 (App and page tests via test-utils BrowserRouter)"
+        },
+        {
+          "behavior": "Invoice form, address lookup, PDF generation unchanged",
+          "disposition": "tested",
+          "evidence": "Playwright 31/31 (invoice-page, manual-address, municipality, theme specs); vitest 455/455"
+        },
+        {
+          "behavior": "Local Bunny SDK serve() works with @hono/node-server 2.x override",
+          "disposition": "tested",
+          "evidence": "node smoke script: BunnySDK.net.http.serve on 127.0.0.1 answered 200 'ok-v2'"
+        },
+        {
+          "behavior": "hono not shipped in production edge bundle",
+          "disposition": "tested",
+          "evidence": "npm run build:edge; grep -ci hono dist-edge/address-lookup.js = 0"
+        },
+        {
+          "behavior": "Types, lint, production build still pass",
+          "disposition": "tested",
+          "evidence": "tsc (app+edge), eslint --max-warnings 0, npm run build (secret check) all exit 0"
+        }
+      ],
+      "counts": {
+        "testable": 6,
+        "tested": 6,
+        "untestable": 0,
+        "untested_testable": 0
+      },
+      "enumeration_basis": {
+        "acs": 1,
+        "covered_acs": 1
+      }
+    },
+    "surface_verification": {
+      "surface": "web",
+      "runner": "npx playwright test",
+      "exit_code": 0,
+      "tests_run": 31,
+      "evidence_path": "/Users/openclaw/Engineering/nidea-invoice/.worktrees/security-deps-update/.shipwright/runs/iterate-2026-12-05-security-deps-update/surface_verification.log",
+      "timestamp": "2026-12-05T22:50:31.988Z",
+      "attempts": 1
+    }
+  }
+}

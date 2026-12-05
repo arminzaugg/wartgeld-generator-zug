@@ -1,0 +1,19 @@
+{
+ "stage": "spec-compliance",
+ "verdict": "PASS",
+ "spec_citations": [],
+ "summary": "PASS. package.json changes only react-router-dom ^6.26.2 -> ^7.18.7 (the only major bump) and adds overrides @hono/node-server ^2.1.11. Lockfile: react-router(-dom) 7.18.7, hono 4.13.23, @hono/node-server 2.1.11, minimatch 11.0.10 under typescript-estree, typescript-eslint 8.72.0 -> 8.74.0 within ^8.0.1; remaining transitive changes in range (cross-spawn, dompurify, semver, sucrase, ws, ignore). No source changes. Link is also used in 6 components; all targets are absolute and there are no splat routes, so v7 relative-link changes do not apply. Node engines >=22.12 satisfies v7's >=20.",
+ "ac_verdicts": [
+  {
+   "ac": "FR-01.08.AC01",
+   "verdict": "matches",
+   "diff_location": "package.json:37",
+   "reason": "Only the router version changes; /info route and absolute Link targets keep the same API in v7.",
+   "weakens": false
+  }
+ ],
+ "findings": [
+  "Record that Link is used too (6 components), not only HashRouter/Routes/Route.",
+  "typescript-eslint 8.72.0 -> 8.74.0 within range, needed for minimatch 11."
+ ]
+}

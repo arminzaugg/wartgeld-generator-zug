@@ -1,0 +1,14 @@
+{
+  "run_id": "iterate-2026-12-05-security-deps-update",
+  "date": "2026-12-05",
+  "section": "Iterate — change: update vulnerable dependencies",
+  "title": "Move to react-router 7 and force @hono/node-server 2.x to clear all advisories",
+  "context": "Dependabot showed 12 open alerts (1 high) and npm audit 15 on main: react-router 6 (client bundle), dompurify via jspdf, and dev-only hono, @hono/node-server, minimatch, glob, cross-spawn, ws. Fixes for react-router and @hono/node-server need major versions.",
+  "decision": "Upgrade react-router-dom to ^7.18.7, apply npm audit fix for in-range updates, and override @hono/node-server to ^2.1.11 only under @bunny.net/edgescript-sdk 0.13.0 (which asks for ^1.12.0).",
+  "consequences": "npm audit 0; client JS +7 KB gzip. Remove the override once the Bunny SDK declares @hono/node-server ^2; it only affects local serve() of the edge script (production uses the deno build without hono). HashRouter, Routes, Route and absolute Link targets are unchanged in v7.",
+  "rationale": "No 1.x @hono/node-server clears both advisories; the SDK only calls serve(), verified working on 2.1.11. react-router 6 gets no more fixes.",
+  "rejected": "Leaving the alerts open as accepted risk (low real risk, but they hide new alerts); merging Dependabot PRs #190/#214 separately (neither clears all alerts).",
+  "commit": "",
+  "architecture_impact": "none",
+  "spec_ref": ""
+}

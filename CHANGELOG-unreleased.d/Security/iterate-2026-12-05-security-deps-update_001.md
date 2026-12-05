@@ -1,0 +1,1 @@
+Update react-router to 7.18.7, dompurify to 3.5.1 and development tools (hono, minimatch, glob, cross-spawn, ws) so no known security advisories remain open; @hono/node-server is pinned to 2.x for the Bunny SDK's local server until the SDK supports it. The app works as before.

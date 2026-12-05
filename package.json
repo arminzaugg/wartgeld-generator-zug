@@ -34,7 +34,7 @@
     "lucide-react": "^0.460.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.26.2",
+    "react-router-dom": "^7.18.7",
     "react-signature-canvas": "^1.0.7",
     "tailwind-merge": "^2.5.2",
     "tailwindcss-animate": "^1.0.7"
@@ -68,5 +68,10 @@
   },
   "engines": {
     "node": ">=22.12"
+  },
+  "overrides": {
+    "@bunny.net/edgescript-sdk": {
+      "@hono/node-server": "^2.1.11"
+    }
   }
 }
