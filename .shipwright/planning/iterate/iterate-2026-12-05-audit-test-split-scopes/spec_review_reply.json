@@ -1,0 +1,22 @@
+{
+ "stage": "spec-compliance",
+ "verdict": "PASS",
+ "spec_citations": [],
+ "summary": "PASS. H1: 309-line file split into 181/109/28 lines; the two FR-01.02 failure/manual-entry describes (2+6 tests) moved verbatim incl. names, messages, timeouts and @covers tags; helpers moved unchanged apart from export + doc comment. G2: audit_config.json re-declares the default g2_stoplist plus triage and a4_path_fields exactly as defaults (A4 unaffected because shipwright_plan_config.json exists); alias keys match the plan; A5.6 untouched. 22 tests in the two StreetLookup files + 3 in highlightMatches = 25 as reported.",
+ "ac_verdicts": [
+  {
+   "ac": "FR-01.02.AC02",
+   "verdict": "matches",
+   "diff_location": "src/components/StreetLookup/__tests__/StreetLookup.failure.test.tsx:76",
+   "reason": "No production change; its tests moved verbatim with @covers tags.",
+   "weakens": false
+  }
+ ],
+ "findings": [
+  {
+   "severity": "info",
+   "location": "audit_config.json:34",
+   "note": "g2_alias_map replaces the default map (auth/payments/db/adopt/plan dropped); G2 passes against the worktree history since v1.5.1."
+  }
+ ]
+}

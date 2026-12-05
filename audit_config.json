@@ -1,0 +1,57 @@
+{
+  "a4_path_fields": [
+    "plan_config.splits.{}.plan_file",
+    "plan_config.spec_file"
+  ],
+  "g2_stoplist": [
+    "webui",
+    "core",
+    "api",
+    "test",
+    "tests",
+    "ci",
+    "deps",
+    "build",
+    "docs",
+    "chore",
+    "deploy",
+    "iterate",
+    "release",
+    "compliance",
+    "security",
+    "shipwright",
+    "scripts",
+    "shared",
+    "changelog",
+    "triage"
+  ],
+  "g2_alias_map": {
+    "address": [
+      "address",
+      "lookup",
+      "edge"
+    ],
+    "invoice": [
+      "invoice",
+      "form"
+    ],
+    "pdf": [
+      "pdf",
+      "print"
+    ],
+    "ui": [
+      "ui",
+      "theme",
+      "design",
+      "design-sync"
+    ],
+    "settings": [
+      "settings",
+      "signature"
+    ],
+    "hosting": [
+      "hosting",
+      "bunny"
+    ]
+  }
+}

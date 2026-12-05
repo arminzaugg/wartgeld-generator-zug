@@ -1,0 +1,14 @@
+{
+  "run_id": "iterate-2026-12-05-audit-test-split-scopes",
+  "date": "2026-12-06",
+  "section": "Iterate — change: compliance audit findings H1 and G2",
+  "title": "Split the StreetLookup tests and declare the project's commit scopes",
+  "context": "The merge audit of PR #228 reported H1 (StreetLookup.test.tsx 309 > 300 lines, from PR #227) and G2 (commit scopes address and pdf unknown, because the project had no audit_config.json).",
+  "decision": "Move the failure and manual-entry tests verbatim into StreetLookup.failure.test.tsx with shared helpers in streetLookupTestUtils.tsx; add audit_config.json with the default stoplist plus triage and an alias map for address, invoice, pdf, ui, settings and hosting.",
+  "consequences": "H1 and G2 pass. New commit scopes must be added to audit_config.json. Project lists replace the plugin defaults, so later default changes need copying. use-toast.ts loses 3 incidentally covered branches.",
+  "rationale": "Splitting by behaviour keeps each file focused; declaring scopes keeps G2 meaningful instead of disabling it.",
+  "rejected": "Raising the size baseline for the file; disabling G2.",
+  "commit": "",
+  "architecture_impact": "none",
+  "spec_ref": ""
+}
