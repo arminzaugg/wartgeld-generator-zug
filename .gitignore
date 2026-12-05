@@ -77,6 +77,17 @@ coverage
 /.shipwright/agent_docs/*.log.lock
 !/.shipwright/profiles/
 /.shipwright/profiles/*.tmp
+!/.shipwright/config/
+/.shipwright/config/*
+!/.shipwright/config/shipwright_*.json
+!/.shipwright/config/shipwright_*.yaml
+!/.shipwright/config/audit_config.json
+/.shipwright/config/*.lock
+/.shipwright/config/*.tmp
+!/.shipwright/events/
+!/.shipwright/intent-confirmations.d/
+/.shipwright/reminders.jsonl
+/.shipwright/planning/iterate/**/ac-claims.json
 # === END Shipwright canonical .shipwright artifact-ignore (managed) ===
 
 # Triage Inbox (shipwright)
