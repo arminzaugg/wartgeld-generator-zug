@@ -1,0 +1,9 @@
+{"items":[
+ {"name":"Spec Compliance","verdict":"pass","note":"Only package.json and package-lock.json change: react-router-dom ^6.26.2 -> ^7.18.7 (react-router 7.18.7), npm audit fix for in-range transitive updates, and an override @hono/node-server ^2.1.11. npm audit 15 -> 0; the 12 open Dependabot alerts are all in the fixed ranges."},
+ {"name":"Error Handling","verdict":"n/a","note":"No source code changed."},
+ {"name":"Security Basics","verdict":"pass","note":"Clears react-router (ReDoS, open redirects, route-match DoS), dompurify (via jspdf, in the client bundle), hono/@hono/node-server (dev-only), minimatch/glob/cross-spawn/ws (dev-only). Packages resolve from registry.npmjs.org. hono stays out of the deployed edge bundle (0 mentions in dist-edge/address-lookup.js)."},
+ {"name":"Test Quality","verdict":"pass","note":"No new behavior. Existing vitest 455/455 (93.3% lines), Playwright 31/31 against the built site (routing between invoice, settings, info pages included), tsc, eslint, build and build:edge green."},
+ {"name":"Code Quality","verdict":"pass","note":"App uses only HashRouter/Routes/Route/Link-level APIs that are unchanged in v7; react-router-dom 7 re-exports react-router, so no import changes needed."},
+ {"name":"Performance","verdict":"pass","note":"Client JS +7 KB gzip (+1.8%, 401 -> 408 KB) from react-router 7; no budget configured."},
+ {"name":"Affected Boundaries","verdict":"pass","note":"Build/dependency graph only (touches_build). The override forces @hono/node-server 2.x outside the Bunny SDK's ^1.12 range; verified the SDK's local node serve() still answers (200) with 2.1.11. Production edge runtime does not load it (deno condition)."}
+]}

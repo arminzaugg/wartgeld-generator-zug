@@ -1,0 +1,23 @@
+{
+ "section": "iterate-2026-12-05-security-deps-update",
+ "verdict": "PASS",
+ "review": [
+  {
+   "severity": "low",
+   "category": "architecture",
+   "file": "package.json",
+   "line": 72,
+   "finding": "Global overrides entry forces @hono/node-server 2.x for the whole tree, without a recorded reason or removal trigger.",
+   "suggestion": "Scope it to @bunny.net/edgescript-sdk and record reason + removal trigger (SDK release declaring ^2) in the ADR."
+  },
+  {
+   "severity": "low",
+   "category": "correctness",
+   "file": "package-lock.json",
+   "line": 21,
+   "finding": "Override is outside the SDK's declared ^1.12.0; SDK only calls HonoNode.serve({fetch,hostname,port}) which works on 2.1.11 (CJS require export present, Node >=20 met); local-only path. npm may report an override mismatch.",
+   "suggestion": "Keep the serve() smoke test as evidence and mention the override in the CHANGELOG."
+  }
+ ],
+ "notes": "No v7 breaking change applies (flat absolute routes, absolute Link, no data routers/future flags/useNavigate). React 18.3.1 meets peer. Lockfile entries all from registry.npmjs.org with sha512. CI Node 22 compatible."
+}
