@@ -88,6 +88,11 @@ coverage
 !/.shipwright/intent-confirmations.d/
 /.shipwright/reminders.jsonl
 /.shipwright/planning/iterate/**/ac-claims.json
+/.shipwright/agent_docs/session_handoff.md
+/.shipwright/agent_docs/triage_inbox.md
+/.shipwright/compliance/intent-report.json
+/.shipwright/compliance/sbom.cdx.json
+/.shipwright/planning/iterate/**/reviews.json.lock
 # === END Shipwright canonical .shipwright artifact-ignore (managed) ===
 
 # Triage Inbox (shipwright)
